@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Boleta {{ venta.numero_boleta }}{% endblock %}
+{% block content %}
+<div class="card card-kpi p-4 mx-auto" style="max-width: 550px;">
+    <div class="text-center border-bottom pb-3 mb-3">
+        <h4 class="fw-bold mb-0">MINIMARKET POS</h4>
+        <small class="text-muted">Comprobante Electrónico de Venta</small>
+        <h5 class="mt-2 fw-bold text-primary">{{ venta.numero_boleta }}</h5>
+    </div>
+    <div class="small mb-3">
+        <div><strong>Fecha:</strong> {{ venta.fecha_hora|date:"d/m/Y H:i" }}</div>
+        <div><strong>Cajero:</strong> {{ venta.cajero.first_name|default:venta.cajero.username }}</div>
+        <div><strong>Medio de pago:</strong> {{ venta.get_metodo_pago_display }}</div>
+        <div><strong>Estado:</strong> {{ venta.get_estado_display }}</div>
+    </div>
+    <table class="table table-sm">
+        <thead><tr><th>Cant.</th><th>Producto</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>
+            {% for d in detalles %}
+            <tr>
+                <td>{{ d.cantidad }}</td>
+                <td>{{ d.producto.nombre }}</td>
+                <td class="text-end">${{ d.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="d-flex justify-content-between fs-5 fw-bold border-top pt-2">
+        <span>TOTAL:</span>
+        <span>${{ venta.total }} CLP</span>
+    </div>
+    <div class="text-center mt-4">
+        <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Boleta" style="width: 150px; height: 150px;">
+        <div class="small text-muted mt-1">Escanea para validar comprobante</div>
+    </div>
+    <div class="mt-4 d-flex justify-content-between">
+        <a href="{% url 'caja_pos' %}" class="btn btn-primary">Volver a Caja</a>
+        <button onclick="window.print()" class="btn btn-outline-secondary"><i class="bi bi-printer me-1"></i>Imprimir</button>
+    </div>
+</div>
+{% endblock %}

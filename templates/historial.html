@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Historial de Operaciones{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Historial de Operaciones (Auditoría)</h3>
+<div class="card card-kpi p-3">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Usuario</th>
+                    <th>Operación</th>
+                    <th>Entidad</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in page_obj %}
+                <tr>
+                    <td>{{ r.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+                    <td>{{ r.usuario.username|default:"API / Sistema" }}</td>
+                    <td><span class="badge bg-dark">{{ r.get_accion_display }}</span></td>
+                    <td>{{ r.entidad }}</td>
+                    <td>{{ r.detalle }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">No hay registros en el historial.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav>
+        <ul class="pagination justify-content-center mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span></li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

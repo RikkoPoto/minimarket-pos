@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Reportes de Ventas{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Reportes de Ventas</h3>
+
+<div class="card card-kpi p-3 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small">Desde</label>
+            <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small">Hasta</label>
+            <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small">Medio Pago</label>
+            <select name="metodo" class="form-select">
+                <option value="">Todos</option>
+                <option value="EFECTIVO" {% if metodo == 'EFECTIVO' %}selected{% endif %}>Efectivo</option>
+                <option value="DEBITO" {% if metodo == 'DEBITO' %}selected{% endif %}>Débito/Crédito</option>
+                <option value="TRANSFERENCIA" {% if metodo == 'TRANSFERENCIA' %}selected{% endif %}>Transferencia</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Generar</button>
+            <button type="submit" name="exportar" value="csv" class="btn btn-success"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
+            <button type="submit" name="exportar" value="pdf" class="btn btn-danger"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+        </div>
+    </form>
+</div>
+
+<div class="alert alert-info fw-bold">
+    Total recaudado en el filtro seleccionado: ${{ total_periodo }} CLP
+</div>
+
+<div class="card card-kpi p-3">
+    <table class="table table-striped">
+        <thead><tr><th>Boleta</th><th>Fecha y Hora</th><th>Cajero</th><th>Medio de Pago</th><th>Total</th></tr></thead>
+        <tbody>
+            {% for v in ventas %}
+            <tr>
+                <td>{{ v.numero_boleta }}</td>
+                <td>{{ v.fecha_hora|date:"d/m/Y H:i" }}</td>
+                <td>{{ v.cajero.username }}</td>
+                <td>{{ v.get_metodo_pago_display }}</td>
+                <td class="fw-bold">${{ v.total }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted">No hay ventas completadas para este filtro.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Categorías{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Categorías de Productos</h3>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-kpi p-3">
+            <h5 class="fw-bold mb-3">Nueva Categoría</h5>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100">Guardar</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-kpi p-3">
+            <table class="table">
+                <thead><tr><th>Nombre</th><th>Descripción</th></tr></thead>
+                <tbody>
+                {% for c in categorias %}
+                <tr><td class="fw-semibold">{{ c.nombre }}</td><td>{{ c.descripcion }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

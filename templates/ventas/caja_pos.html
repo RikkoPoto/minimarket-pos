@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Caja POS - Minimarket{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4"><i class="bi bi-cart-check me-2"></i>Punto de Venta (Caja POS)</h3>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card card-kpi p-3">
+            <h5 class="fw-bold mb-3">Agregar Producto a Boleta</h5>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="agregar">
+                <div class="mb-3">
+                    <label class="form-label">Seleccionar Producto</label>
+                    <select name="producto_id" class="form-select" required>
+                        {% for p in productos %}
+                        <option value="{{ p.id }}">[{{ p.codigo_barras }}] {{ p.nombre }} - ${{ p.precio_venta }} (Stock: {{ p.stock_actual }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" name="cantidad" value="1" min="1" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-circle me-1"></i>Agregar a la Caja</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card card-kpi p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Detalle de Venta Actual</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="vaciar">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Vaciar Caja</button>
+                </form>
+            </div>
+            <table class="table align-middle">
+                <thead class="table-light">
+                    <tr><th>Producto</th><th>Precio</th><th>Cant.</th><th>Subtotal</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for item in items_carrito %}
+                    <tr>
+                        <td>{{ item.producto.nombre }}</td>
+                        <td>${{ item.producto.precio_venta }}</td>
+                        <td>{{ item.cantidad }}</td>
+                        <td class="fw-bold">${{ item.subtotal }}</td>
+                        <td>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="accion" value="quitar">
+                                <input type="hidden" name="producto_id" value="{{ item.producto.id }}">
+                                <button type="submit" class="btn btn-sm btn-link text-danger p-0"><i class="bi bi-x-circle"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No hay productos agregados en caja.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="bg-light p-3 rounded d-flex justify-content-between align-items-center mb-3">
+                <span class="fs-5 fw-bold">TOTAL A PAGAR:</span>
+                <span class="fs-3 fw-bold text-success">${{ total_carrito }}</span>
+            </div>
+
+            <form method="post" class="row g-2">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="procesar">
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Medio de Pago</label>
+                    <select name="metodo_pago" class="form-select">
+                        <option value="EFECTIVO">Efectivo</option>
+                        <option value="DEBITO">Tarjeta Débito/Crédito</option>
+                        <option value="TRANSFERENCIA">Transferencia</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-bold">Estado de Venta</label>
+                    <select name="estado_venta" class="form-select">
+                        <option value="COMPLETADA">Completada (Pagada)</option>
+                        <option value="PENDIENTE">Pendiente de Pago</option>
+                    </select>
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                        <i class="bi bi-check2-circle me-1"></i>Emitir Boleta y Descontar Stock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

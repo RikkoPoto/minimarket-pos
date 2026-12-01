@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Minimarket POS{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Panel Principal</h3>
+    <a href="{% url 'caja_pos' %}" class="btn btn-primary"><i class="bi bi-cart-plus me-1"></i>Abrir Caja POS</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-kpi p-3 border-start border-4 border-success">
+            <span class="text-muted small">Ventas de Hoy</span>
+            <h3 class="fw-bold mb-0 mt-1">${{ total_ventas_hoy }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3 border-start border-4 border-primary">
+            <span class="text-muted small">Boletas Emitidas Hoy</span>
+            <h3 class="fw-bold mb-0 mt-1">{{ cantidad_boletas_hoy }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3 border-start border-4 border-info">
+            <span class="text-muted small">Productos Activos</span>
+            <h3 class="fw-bold mb-0 mt-1">{{ total_productos }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-kpi p-3 border-start border-4 border-danger">
+            <span class="text-muted small">Stock Crítico</span>
+            <h3 class="fw-bold text-danger mb-0 mt-1">{{ cantidad_criticos }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-kpi p-3 h-100">
+            <h6 class="fw-bold mb-3">Ingresos Últimos 7 Días (CLP)</h6>
+            <canvas id="graficoVentas" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-kpi p-3 h-100">
+            <h6 class="fw-bold mb-3 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>Alertas de Stock Crítico</h6>
+            <ul class="list-group list-group-flush">
+                {% for p in productos_criticos %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <div>
+                        <div class="fw-semibold">{{ p.nombre }}</div>
+                        <small class="text-muted">Mínimo: {{ p.stock_minimo }} unid.</small>
+                    </div>
+                    <span class="badge bg-danger rounded-pill">{{ p.stock_actual }} unid.</span>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted px-0">Sin alertas de stock bajo.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-6">
+        <div class="card card-kpi p-3">
+            <h6 class="fw-bold mb-3">Últimas Ventas Registradas</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Boleta</th><th>Cajero</th><th>Estado</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for v in ultimas_ventas %}
+                <tr>
+                    <td><a href="{% url 'boleta_detalle' v.pk %}">{{ v.numero_boleta }}</a></td>
+                    <td>{{ v.cajero.username }}</td>
+                    <td><span class="badge bg-secondary">{{ v.get_estado_display }}</span></td>
+                    <td>${{ v.total }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-muted">No hay ventas aún.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card card-kpi p-3">
+            <h6 class="fw-bold mb-3">Actividad Reciente (Auditoría)</h6>
+            <ul class="list-group list-group-flush small">
+                {% for m in ultimos_movimientos %}
+                <li class="list-group-item px-0">
+                    <strong>[{{ m.get_accion_display }}]</strong> {{ m.detalle }}
+                    <div class="text-muted">{{ m.fecha_hora|date:"d/m/Y H:i" }} - {{ m.usuario.username|default:"Sistema" }}</div>
+                </li>
+                {% empty %}
+                <li class="list-group-item text-muted px-0">Sin registros recientes.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    const ctx = document.getElementById('graficoVentas');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ labels_json|safe }},
+            datasets: [{
+                label: 'Ventas ($ CLP)',
+                data: {{ datos_ventas_json|safe }},
+                backgroundColor: '#2563eb',
+                borderRadius: 6
+            }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+{% endblock %}

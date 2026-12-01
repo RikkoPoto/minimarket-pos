@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Proveedores{% endblock %}
+{% block content %}
+<h3 class="fw-bold mb-4">Proveedores</h3>
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card card-kpi p-3">
+            <h5 class="fw-bold mb-3">Registrar Proveedor</h5>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary w-100">Guardar</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card card-kpi p-3">
+            <table class="table">
+                <thead><tr><th>RUT</th><th>Razón Social</th><th>Teléfono</th><th>Correo</th></tr></thead>
+                <tbody>
+                {% for p in proveedores %}
+                <tr><td>{{ p.rut_empresa }}</td><td class="fw-semibold">{{ p.razon_social }}</td><td>{{ p.telefono }}</td><td>{{ p.correo }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
