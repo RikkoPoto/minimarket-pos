@@ -2,6 +2,14 @@
 
 Aplicación web desarrollada en **Django** para la Evaluación Sumativa N°4 de Programación Back-End (INACAP).
 
+## Criterios y Formato de Entrega
+
+- **Código fuente completo:** Proyecto Django organizado en `config/` y `minimarket/`, junto con sus plantillas en `templates/` y archivos estáticos.
+- **Base de datos y datos de prueba:** Tablas generadas mediante migraciones de Django y pobladas con `cargar_datos.py` (usuarios, categorías, proveedores, productos, ventas e historial) para demostrar las funcionalidades en la presentación.
+- **Dependencias:** Archivo `requirements.txt` con las librerías utilizadas del proyecto.
+- **Documentación (`README.md`):** Instrucciones de instalación y ejecución local, usuarios de prueba por rol, endpoints de la API RESTful, URL del hosting y declaración de uso de IA.
+- **Defensa y demostración:** Sistema operativo con información precargada para recorrer en vivo sus módulos y reglas de negocio.
+
 ## Instalación y ejecución local
 
 1. Crear y activar entorno virtual:
@@ -35,6 +43,7 @@ Aplicación web desarrollada en **Django** para la Evaluación Sumativa N°4 de 
 ## API RESTful (Django REST Framework)
 
 - **Endpoint:** `GET /api/productos/` y `POST /api/productos/`
+- **Descripción:** Permite consultar el catálogo de productos en formato JSON (`GET`) y registrar nuevos productos validados en la misma base de datos (`POST`).
 - **Ejemplo de cuerpo JSON para `POST`:**
 ```json
 {
@@ -51,7 +60,7 @@ Aplicación web desarrollada en **Django** para la Evaluación Sumativa N°4 de 
 ```
 
 ## URL del Sistema Desplegado
-- Completar con la URL pública de Render / PythonAnywhere al subir el repositorio.
+- [URL Publica del Deploy realizado en Render.](https://minimarket-pos-1t95.onrender.com/login/?next=/)
 
 ## Declaración de Uso de Inteligencia Artificial
-Se utilizaron herramientas de inteligencia artificial como apoyo de la estructura del software y aplicar css y bootstrap para mejorar visualmente las paginas
+Se utilizaron herramientas de inteligencia artificial como apoyo de la estructura del software y aplicar css y bootstrap para mejorar visualmente las paginas.
